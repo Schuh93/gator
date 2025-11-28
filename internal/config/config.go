@@ -61,7 +61,7 @@ func Read() (Config, error) {
 func (c Config) SetUser(userName string) error {
 	c.CurrentUserName = userName
 	if err := write(c); err != nil {
-		return err
+		return fmt.Errorf("error setting username: %v", err)
 	}
 	return nil
 }

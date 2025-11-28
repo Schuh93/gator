@@ -1,23 +1,46 @@
 package main
 
 import (
-	"fmt"
+	"log"
+	"os"
 
 	"github.com/Schuh93/gator/internal/config"
 )
 
+type state struct {
+	config *config.Config
+}
+
 func main() {
 	cfg, err := config.Read()
 	if err != nil {
-		fmt.Println(err)
+		log.Fatalf("error reading config: %v", err)
+		os.Exit(1)
+	}
+	programState := &state{
+		config: &cfg,
 	}
 
-	cfg.SetUser("daniel")
-
-	cfg, err = config.Read()
-	if err != nil {
-		fmt.Println(err)
+	cmds := commands{
+		registeredCommands: make(map[string]func(*state, command) error),
 	}
 
-	fmt.Println(cfg)
+	cmds.register("login", handlerLogin)
+
+	if len(os.Args) < 2 {
+		log.Fatal("Usage: cli <command> [args...]")
+		os.Exit(1)
+	}
+	commandName := os.Args[1]
+	arguments := os.Args[2:]
+
+	cmd := command{
+		Name: commandName,
+		Args: arguments,
+	}
+
+	if err := cmds.run(programState, cmd); err != nil {
+		log.Fatal(err)
+		os.Exit(1)
+	}
 }
