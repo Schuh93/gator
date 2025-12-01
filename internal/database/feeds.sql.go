@@ -48,22 +48,21 @@ func (q *Queries) CreateFeed(ctx context.Context, arg CreateFeedParams) (Feed, e
 	return i, err
 }
 
-const getCreator = `-- name: GetCreator :one
-SELECT id, created_at, updated_at, name FROM users
-WHERE id = (
-    SELECT user_id FROM feeds
-    WHERE feeds.id = $1
-)
+const getFeed = `-- name: GetFeed :one
+SELECT id, created_at, updated_at, name, url, user_id FROM feeds
+WHERE $1 = url
 `
 
-func (q *Queries) GetCreator(ctx context.Context, id uuid.UUID) (User, error) {
-	row := q.db.QueryRowContext(ctx, getCreator, id)
-	var i User
+func (q *Queries) GetFeed(ctx context.Context, url string) (Feed, error) {
+	row := q.db.QueryRowContext(ctx, getFeed, url)
+	var i Feed
 	err := row.Scan(
 		&i.ID,
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.Name,
+		&i.Url,
+		&i.UserID,
 	)
 	return i, err
 }
